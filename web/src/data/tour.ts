@@ -12,7 +12,7 @@ export const CONTACT = {
   github: 'amir-zafari',
   // Typed into the chat for the visitor when they open Telegram from the site, so starting is
   // one tap. Kept general: they may want a site, an app, or only advice.
-  telegramGreeting: 'سلام امیر، از رزومه‌ات آمدم. یک ایده دارم و می‌خواهم درباره‌اش مشورت کنم.',
+  telegramGreeting: 'سلام، وقت بخیر 👋\nنمونه‌کارهاتون رو در سایت دیدم و برای یک پروژه می‌خواستم باهاتون صحبت کنم.\nموضوع پروژه: ',
 }
 
 export interface TourItem {

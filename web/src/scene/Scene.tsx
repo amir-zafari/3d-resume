@@ -1,7 +1,6 @@
 import { Suspense, useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
-import { Bloom, DepthOfField, EffectComposer, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
 import Env from './Env'
 import { TOUR } from '../data/tour'
@@ -13,6 +12,8 @@ import { createPaintedEyes, paintEye } from './eyes'
 import { boot, useModelUrl } from './modelSource'
 
 const MODEL_HEIGHT = 5.8
+// Colour of the sculpted model.
+const CLAY = '#e6e9f8'
 const MODEL_BOTTOM = -3.1
 const BASE_YAW = -Math.PI / 2
 const Y_AXIS = new THREE.Vector3(0, 1, 0)
@@ -159,10 +160,10 @@ function buildPresets(anchors: Anchor[], offset: THREE.Vector3, scale: number, n
 function GradientBackground() {
   const uniforms = useMemo(
     () => ({
-      uTop: { value: new THREE.Color('#b9c7a8') },
-      uMid: { value: new THREE.Color('#97ab8c') },
-      uBottom: { value: new THREE.Color('#6d8466') },
-      uSheen: { value: new THREE.Color('#e8e0b8') },
+      uTop: { value: new THREE.Color('#f3f4f9') },
+      uMid: { value: new THREE.Color('#dde2f1') },
+      uBottom: { value: new THREE.Color('#bcc5e6') },
+      uSheen: { value: new THREE.Color('#ffffff') },
       uSteep: { value: 1.08 },
     }),
     []
@@ -182,12 +183,13 @@ function GradientBackground() {
   )
 }
 
-function Lights({ lowPower }: { lowPower: boolean }) {
+// Shadows are off for speed, so the light rig is the same on every device.
+function Lights(_props: { lowPower: boolean }) {
   return (
     <>
       <Env intensity={0.45} />
       <hemisphereLight args={['#fff6e8', '#4f6248', 0.45]} />
-      <directionalLight position={[4, 6, 6]} intensity={1.7} color="#ffe2c8" castShadow={!lowPower} shadow-mapSize={[lowPower ? 512 : 2048, lowPower ? 512 : 2048]} />
+      <directionalLight position={[4, 6, 6]} intensity={1.7} color="#ffe2c8" castShadow={false} />
       <directionalLight position={[-6, 2, 3]} intensity={0.45} color="#c9dcff" />
       <directionalLight position={[0, 5, -6]} intensity={1.6} color="#f3ffe4" />
     </>
@@ -282,11 +284,23 @@ function StaticCharacter({ focusRef, frameRef }: { focusRef: MutableRefObject<TH
     const scale = MODEL_HEIGHT / Math.max(size.y, 0.001)
     const offset = new THREE.Vector3(-center.x * scale, MODEL_BOTTOM - box.min.y * scale, -center.z * scale)
     const mesh = firstMesh(clone)
-    // Tripo exports metalness 1 scaled by a noisy map, which turns skin and eyes into glassy glare.
-    if (mesh) (mesh.material as THREE.MeshStandardMaterial).metalness = 0
+    // A sculpture, not a photo: one glossy clay colour over the scanned surface detail (the normal
+    // map), so the face never looks almost-real. The stickers keep their own colours.
+    if (mesh) {
+      ;(mesh.material as THREE.Material).dispose()
+      mesh.material = new THREE.MeshPhysicalMaterial({
+        color: CLAY,
+        roughness: 0.42,
+        metalness: 0,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.35,
+        // No normal map: the scan's one shows its UV seams on smooth clay; the mesh has enough detail.
+      })
+    }
     const stickers = layout(EDITING ? useEditor.getState().edits : {})
     const { anchors, decals } = mesh ? applyStickers(clone, mesh, stickers) : { anchors: [], decals: new Map<string, THREE.Mesh>() }
-    const eyes = mesh ? createPaintedEyes(mesh) : []
+    // The painted eyes come from the scan's colour texture, which the sculpture no longer shows.
+    const eyes: ReturnType<typeof createPaintedEyes> = []
     return {
       model: clone,
       offset,
@@ -490,19 +504,6 @@ function StaticCharacter({ focusRef, frameRef }: { focusRef: MutableRefObject<TH
   )
 }
 
-function Post({ focusRef, lowPower }: { focusRef: MutableRefObject<THREE.Vector3>; lowPower: boolean }) {
-  const dofRef = useRef<any>(null)
-  useFrame(() => {
-    if (dofRef.current?.target) dofRef.current.target.copy(focusRef.current)
-  })
-  return (
-    <EffectComposer multisampling={0} stencilBuffer={false} depthBuffer>
-      {(!lowPower ? <DepthOfField ref={dofRef} target={[0, 0.35, 0]} worldFocusRange={1.5} bokehScale={4.5} height={480} /> : null) as any}
-      <Bloom mipmapBlur={!lowPower} intensity={lowPower ? 0.15 : 0.25} luminanceThreshold={0.95} luminanceSmoothing={0.2} />
-      {(!lowPower ? <SMAA /> : null) as any}
-    </EffectComposer>
-  )
-}
 
 export default function Scene({ lowPower }: { lowPower: boolean }) {
   const focusRef = useRef(new THREE.Vector3(0, 0.35, 0))
@@ -514,7 +515,7 @@ export default function Scene({ lowPower }: { lowPower: boolean }) {
         <Lights lowPower={lowPower} />
         <StaticCharacter focusRef={focusRef} frameRef={frameRef} />
       </Suspense>
-      {EDITING ? <OrbitControls makeDefault target={[0, -1.2, 1]} minDistance={2} maxDistance={30} /> : <Post focusRef={focusRef} lowPower={lowPower} />}
+      {EDITING ? <OrbitControls makeDefault target={[0, -1.2, 1]} minDistance={2} maxDistance={30} /> : null}
     </>
   )
 }

@@ -240,8 +240,9 @@ canvas {
 }
 
 /* Persian / RTL */
+/* The typeface comes from --ff / --hf in page.css (switchable for testing); only keep Persian
+   letters unspaced here. */
 html[lang='fa'] body, html[lang='fa'] body * {
-  font-family: 'Vazirmatn', 'Tahoma', system-ui, sans-serif;
   letter-spacing: normal !important;
 }
 
