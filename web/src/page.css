@@ -114,7 +114,7 @@ body {
 .hero-center { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; text-align: center; width: min(780px, 90vw); padding-top: 50px; }
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--ink2); padding: 6px 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.75); backdrop-filter: blur(8px); box-shadow: 0 6px 20px rgba(20, 23, 38, 0.06); }
 .eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(61, 90, 254, 0.25); }
-.htitle { font-family: var(--hf), var(--ff), sans-serif; font-size: clamp(34px, min(4.6vw, 8vh), 70px); line-height: 1.2; font-weight: var(--hw); margin: 18px 0 14px; letter-spacing: -0.015em; }
+.htitle { font-family: var(--hf), var(--ff), sans-serif; font-size: clamp(30px, min(3.3vw, 6.5vh), 50px); line-height: 1.2; font-weight: var(--hw); margin: 18px 0 14px; letter-spacing: -0.015em; }
 .hlead { font-size: clamp(15px, 1.1vw, 17px); color: var(--ink2); max-width: 32em; }
 .facts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 18px; }
 .facts span { font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 99px; background: rgba(255, 255, 255, 0.75); color: var(--ink2); }
