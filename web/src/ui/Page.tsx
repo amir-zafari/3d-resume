@@ -73,6 +73,8 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   const [solidNav, setSolidNav] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [compact] = useState(compactScreen)
+  // tablets and small laptops get the calm two-band sticker layout too
+  const [heroBands] = useState(() => window.matchMedia('(max-width: 1100px), (pointer: coarse)').matches)
   const [needs, setNeeds] = useState<string[]>([])
   const toggleNeed = (n: string) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]))
   const project = SHOWCASE[work]
@@ -108,7 +110,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
     const show = ScrollTrigger.create({
       trigger: '.show',
       start: 'top top',
-      end: () => '+=' + window.innerHeight * 0.6 * SHOWCASE.length,
+      end: () => '+=' + window.innerHeight * 0.32 * SHOWCASE.length,
       pin: '.show-pin',
       invalidateOnRefresh: true,
       onUpdate: (self) => {
@@ -236,7 +238,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
 
       {/* ---------- HERO: the stickers, floating in 3D around the headline ---------- */}
       <section className="hero" id="top">
-        <Suspense fallback={null}><StickerHero active={heroActive} compact={compact} progress={heroProgress} /></Suspense>
+        <Suspense fallback={null}><StickerHero active={heroActive} compact={heroBands} progress={heroProgress} /></Suspense>
         <div className="hero-center">
           <span className="eyebrow"><i />{HERO.eyebrow}</span>
           <h1 className="htitle">{HERO.title}</h1>

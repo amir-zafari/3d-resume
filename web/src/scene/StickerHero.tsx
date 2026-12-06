@@ -6,7 +6,7 @@ import { STICKER_LIST, makeStickerTexture } from './stickers'
 // The hero: every sticker from the old jacket floats around the headline. Stickers near the
 // pointer are pushed away, a click spins one, and scrolling sends them flying past the camera.
 const CAMERA_Z = 10
-const DESKTOP = ['wordpress', 'laravel', 'python', 'telegram', 'openai', 'android', 'n8n', 'javascript', 'barcelon', 'artifex', 'atari', 'drkamandi', 'vakilbashi', 'code']
+const DESKTOP = ['wordpress', 'laravel', 'python', 'telegram', 'android', 'barcelon', 'artifex', 'drkamandi', 'javascript', 'openai']
 const PHONE = ['wordpress', 'laravel', 'telegram', 'android', 'barcelon', 'artifex', 'openai', 'code']
 // phones: two tidy bands, four above the headline and four below the buttons (u = x, v = y, -1..1)
 const PHONE_SLOTS = [[-0.62, 0.6], [-0.2, 0.7], [0.22, 0.58], [0.63, 0.68], [-0.63, -0.7], [-0.21, -0.62], [0.21, -0.74], [0.62, -0.63]]
@@ -50,7 +50,7 @@ function Stickers({ compact, progress }: { compact: boolean; progress: MutableRe
       for (let tries = 0; tries < 40; tries++) {
         u = rand(seed++) * 2 - 1
         v = rand(seed++) * 2 - 1
-        const clear = compact ? Math.abs(v) > 0.5 : Math.abs(u) > 0.5 || (Math.abs(v) > 0.68 && Math.abs(u) > 0.24)
+        const clear = compact ? Math.abs(v) > 0.5 : Math.abs(u) > 0.58 || (Math.abs(v) > 0.72 && Math.abs(u) > 0.3)
         if (clear) break
       }
       const { texture, aspect } = makeStickerTexture(def.design)
