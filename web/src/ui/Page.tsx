@@ -78,11 +78,15 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   const [needs, setNeeds] = useState<string[]>([])
   const toggleNeed = (n: string) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]))
   const project = SHOWCASE[work]
-  // Showcase: each project's halo fills up, then the laptop turns to the next one by itself.
-  // Hovering the showcase, or scrolling it out of view, pauses the timer.
-  const [showHover, setShowHover] = useState(false)
-  const pickWork = useCallback((i: number) => setWork((i + SHOWCASE.length) % SHOWCASE.length), [])
-  const nextWork = useCallback(() => setWork((w) => (w + 1) % SHOWCASE.length), [])
+  // Showcase: pinned while you scroll; each project's halo fills with the scroll, then the laptop
+  // turns to the next one. A hint tells first-time visitors to keep scrolling.
+  const showST = useRef<ScrollTrigger | null>(null)
+  const [hintOn, setHintOn] = useState(false)
+  const pickWork = useCallback((i: number) => {
+    const st = showST.current
+    if (!st) { setWork(i); return }
+    window.scrollTo({ top: st.start + ((i + 0.55) / SHOWCASE.length) * (st.end - st.start), behavior: reducedMotion() ? 'auto' : 'smooth' })
+  }, [])
 
   useEffect(() => {
     const onScroll = () => setSolidNav(window.scrollY > 30)
@@ -104,7 +108,25 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
       onUpdate: (self) => { heroProgress.current = self.progress },
       onToggle: (self) => setHeroActive(self.isActive),
     })
-    return () => { st.kill() }
+    const list = document.querySelector<HTMLElement>('.show-list')
+    const show = ScrollTrigger.create({
+      trigger: '.show',
+      start: 'top top',
+      end: () => '+=' + window.innerHeight * 0.42 * SHOWCASE.length,
+      pin: '.show-pin',
+      anticipatePin: 1,
+      invalidateOnRefresh: true,
+      onToggle: (self) => setHintOn(self.isActive),
+      onUpdate: (self) => {
+        const pos = Math.min(SHOWCASE.length - 0.0001, self.progress * SHOWCASE.length)
+        const i = Math.floor(pos)
+        setWork(i)
+        list?.style.setProperty('--p', String(Math.min(1, (pos - i) * 1.15)))
+        setHintOn(self.isActive && self.progress < 0.93)
+      },
+    })
+    showST.current = show
+    return () => { st.kill(); show.kill(); showST.current = null }
   }, [])
 
   // Caption under the ring animates in whenever the front project changes.
@@ -247,8 +269,12 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
         <div className="mq" aria-hidden="true"><div className="mq-track">{[0, 1, 2, 3].map((k) => <Fragment key={k}>{MARQUEE.map((m) => <span key={m + k}>{m}</span>)}</Fragment>)}</div></div>
 
         {/* ---------- WORK: one 3D laptop, one project at a time ---------- */}
-        <section className={`show${showInView && !showHover ? '' : ' paused'}`} id="work" ref={showRef}>
-          <div className="show-pin" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setShowHover(true) }} onPointerLeave={() => setShowHover(false)}>
+        <section className="show" id="work" ref={showRef}>
+          <div className="show-pin">
+            <div className={`show-hint${hintOn ? ' on' : ''}`} aria-hidden="true">
+              <span className="mouse"><i /></span><span className="swipe"><i /><i /></span>
+              <b>{compact ? 'برای دیدن پروژه‌ی بعدی، صفحه را بالا بکشید' : 'برای دیدن پروژه‌ی بعدی اسکرول کنید'}</b>
+            </div>
             <div className="wrap show-grid">
               <div className="show-text">
                 <span className="kicker">نمونه‌کارهای منتخب</span>
@@ -256,8 +282,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
                 <ol className="show-list">
                   {SHOWCASE.map((p, i) => (
                     <li key={p.name}>
-                      <button type="button" className={i === work ? 'on' : ''} aria-current={i === work} onClick={() => pickWork(i)}
-                        onAnimationEnd={(e) => { if (i === work && e.animationName === 'show-fill') nextWork() }}>
+                      <button type="button" className={i === work ? 'on' : ''} aria-current={i === work} onClick={() => pickWork(i)}>
                         <span className="fill" aria-hidden="true" /><span className="n">{fa(i + 1)}</span><span className="nm">{p.name}</span>
                       </button>
                     </li>
