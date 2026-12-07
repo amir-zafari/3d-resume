@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import * as THREE from 'three'
 import { STICKER_LIST, makeStickerTexture } from './stickers'
+import { gpu } from './gpu'
 
 // The hero: every sticker from the old jacket floats around the headline. Stickers near the
 // pointer are pushed away, a click spins one, and scrolling sends them flying past the camera.
@@ -133,9 +134,9 @@ export default function StickerHero({ active, compact, progress }: { active: boo
   return (
     <div className="sticker-hero" aria-hidden="true">
       <Canvas
-        dpr={compact ? [1, 1.5] : [1, 1.75]}
+        dpr={gpu.soft ? 1 : compact ? [1, 1.5] : [1, 1.75]}
         camera={{ position: [0, 0, CAMERA_Z], fov: 42 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: !gpu.soft, alpha: true }}
         frameloop={active ? 'always' : 'never'}
         resize={{ scroll: false }}
         eventSource={typeof document !== 'undefined' ? document.body : undefined}

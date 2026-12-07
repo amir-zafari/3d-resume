@@ -149,14 +149,21 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
         if (next) gsap.fromTo(card, { scale: 1, filter: 'brightness(1)' }, { scale: 0.92, filter: 'brightness(0.88)', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 25%', scrub: true } })
       })
 
-      // process: the line fills while you scroll and each step lights up as it reaches the middle
-      const mm = gsap.matchMedia()
-      mm.add('(min-width: 1001px)', () => { gsap.fromTo('.pline i', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 70%', end: 'bottom 50%', scrub: true } }) })
-      mm.add('(max-width: 700px)', () => { gsap.fromTo('.pline i', { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 60%', end: 'bottom 60%', scrub: true } }) })
-      gsap.utils.toArray<HTMLElement>('.stp').forEach((st) =>
-        ScrollTrigger.create({ trigger: st, start: 'top 68%', onEnter: () => st.classList.add('on'), onLeaveBack: () => st.classList.remove('on') })
-      )
-      gsap.from('.stp', { y: 50, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 80%' } })
+      // process: the section holds still while its line fills and the steps light up one by one,
+      // then the page moves on (if it is taller than the screen, it just plays while scrolling)
+      const proc = document.querySelector<HTMLElement>('#process')
+      const steps = gsap.utils.toArray<HTMLElement>('.stp')
+      const vertical = window.matchMedia('(max-width: 700px)').matches
+      const fits = !!proc && proc.offsetHeight < window.innerHeight - 90
+      const ptl = gsap.timeline({
+        scrollTrigger: {
+          trigger: proc, start: fits ? 'center 52%' : 'top 75%', end: fits ? '+=' + Math.round(window.innerHeight * 1.1) : 'bottom 60%',
+          pin: fits, scrub: 0.6, anticipatePin: 1,
+          onUpdate: (self) => steps.forEach((st, i) => st.classList.toggle('on', self.progress >= (i / steps.length) * 0.92 + 0.02)),
+        },
+      })
+      ptl.fromTo('.pline i', vertical ? { scaleY: 0 } : { scaleX: 0 }, vertical ? { scaleY: 1, ease: 'none' } : { scaleX: 1, ease: 'none' })
+      gsap.from('.stp', { y: 50, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 85%' } })
       gsap.from('.quote', { y: 80, rotation: (i: number) => (i ? 3 : -3), autoAlpha: 0, duration: 1.1, stagger: 0.15, ease: 'power4.out', scrollTrigger: { trigger: '.quotes', start: 'top 85%' } })
       gsap.utils.toArray<HTMLElement>('.quote').forEach((q, i) =>
         gsap.fromTo(q, { rotation: i ? 4 : -4, y: i ? 60 : 20 }, { rotation: i ? -1.5 : 1.5, y: i ? -20 : 0, ease: 'none', scrollTrigger: { trigger: '.quotes', start: 'top bottom', end: 'bottom top', scrub: true } })

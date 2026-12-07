@@ -210,7 +210,7 @@ body {
 .foot-row { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-size: 14px; color: var(--on-dark2); }
 .foot-links { display: flex; gap: 18px; }
 .foot-links a:hover, .foot-links button:hover { color: var(--peri); }
-.bigname { font-family: var(--hf), var(--ff), sans-serif; font-size: clamp(64px, 16vw, 260px); font-weight: var(--hw); line-height: 1.35; padding: 0.08em 0 0.12em; text-align: center; margin: 10px 0 0; user-select: none; white-space: nowrap; background: linear-gradient(180deg, var(--peri), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bigname { font-family: var(--hf), var(--ff), sans-serif; font-size: clamp(64px, 16vw, 260px); font-weight: var(--hw); line-height: 1.25; padding-top: 0.08em; text-align: center; margin: 10px 0 -0.22em; user-select: none; white-space: nowrap; background: linear-gradient(180deg, var(--peri), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 @media (max-width: 1000px) {
   .links { display: none; }

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { STICKER_LIST, makeStickerTexture } from './stickers'
+import { gpu } from './gpu'
 
 // The stickers from the jacket, floating loose around the contact card. They drift, turn a little
 // and lean away from the pointer.
@@ -72,9 +73,9 @@ export default function StickerCloud({ active, compact }: { active: boolean; com
   return (
     <div className="sticker-cloud" aria-hidden="true">
       <Canvas
-        dpr={compact ? 1 : [1, 1.5]}
+        dpr={compact || gpu.soft ? 1 : [1, 1.5]}
         camera={{ position: [0, 0, 9], fov: 45 }}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: !gpu.soft, alpha: true }}
         frameloop={active ? 'always' : 'never'}
         resize={{ scroll: false }}
         eventSource={typeof document !== 'undefined' ? document.body : undefined}

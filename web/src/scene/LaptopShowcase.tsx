@@ -3,6 +3,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { RoundedBox, useTexture } from '@react-three/drei'
 import gsap from 'gsap'
 import * as THREE from 'three'
+import { gpu } from './gpu'
 
 // One laptop that shows the selected project on its screen. When the project changes the lid
 // dips, the laptop turns a little and the new screen comes up, so every project sits in the same
@@ -112,10 +113,10 @@ export default function LaptopShowcase({ images, index, active, lowPower }: { im
   return (
     <div className="laptop-canvas" aria-hidden="true">
       <Canvas
-        dpr={lowPower ? 1 : [1, 1.5]}
+        dpr={lowPower || gpu.soft ? 1 : [1, 1.5]}
         camera={{ position: [0, 2.2, 8.3], fov: 31 }}
         onCreated={({ camera }) => camera.lookAt(0, 0.75, 0)}
-        gl={{ antialias: true, alpha: true }}
+        gl={{ antialias: !gpu.soft, alpha: true }}
         frameloop={active ? 'always' : 'never'}
         resize={{ scroll: false }}
         eventSource={typeof document !== 'undefined' ? document.body : undefined}
