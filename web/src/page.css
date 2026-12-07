@@ -537,3 +537,36 @@ body {
 .scards { gap: 38vh; }
 .scard:last-child { margin-bottom: 0; }
 @media (max-width: 700px) { .scards { gap: 34vh; } }
+
+/* ---------- round 11: showcase plays by itself; each item's halo fills, then it moves on ---------- */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+.show { --dur: 6s; }
+.show-pin { min-height: 0; padding-block: clamp(80px, 9vw, 120px) clamp(50px, 6vw, 80px); }
+.show-list { gap: 2px; margin: 22px 0 14px; }
+.show-list button { position: relative; overflow: hidden; isolation: isolate; padding: 8px 12px; font-size: clamp(15px, 1.2vw, 17px); }
+.show-list .fill { position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(to left, rgba(61, 90, 254, 0.16), rgba(170, 182, 255, 0.1)); transform-origin: right; transform: scaleX(0); }
+.show-list button.on .fill { animation: show-fill var(--dur) linear forwards; }
+.show-list button .n { position: relative; flex: none; }
+.show-list button .n::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: conic-gradient(var(--accent) calc(var(--p) * 1turn), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); opacity: 0; }
+.show-list button.on .n { animation: show-ring var(--dur) linear forwards; }
+.show-list button.on .n::before { opacity: 1; }
+.show.paused .show-list button.on .fill, .show.paused .show-list button.on .n { animation-play-state: paused; }
+@keyframes show-fill { to { transform: scaleX(1); } }
+@keyframes show-ring { from { --p: 0; } to { --p: 1; } }
+@media (prefers-reduced-motion: reduce) { .show-list button.on .fill, .show-list button.on .n { animation-duration: 12s !important; } }
+
+@media (max-width: 700px) {
+  .show-pin { min-height: 0; padding-block: 72px 30px; }
+  .show-list { gap: 6px; }
+  .show-list .fill { opacity: 0; }
+  .show-list .nm { display: none; }
+  .show-list button, .show-list button.on { padding: 0; }
+  .show-list { gap: 5px; }
+  .show-list button .n { width: 30px; height: 30px; font-size: 12.5px; }
+  .show-list button .n::before { display: none; }
+  .show-list button.on .n { width: 56px; background: linear-gradient(to left, var(--accent) calc(var(--p) * 100%), var(--ink) 0); }
+}
+
+/* flat fallback (no 3D): each project slides in */
+.show-fallback { inset: auto; top: 50%; left: 10%; width: 80%; translate: 0 -50%; animation: fb-in 0.7s var(--ease); }
+@keyframes fb-in { from { opacity: 0; transform: translateX(-30px) rotate(-2deg); } }

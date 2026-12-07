@@ -41,7 +41,9 @@ export const FEATURED: Featured[] = [
   { name: 'فروشگاه بارسلون', kind: 'سایت و فروشگاه اینترنتی کالای دیجیتال', tags: ['وردپرس', 'فروشگاه'], image: img('barcelon'), href: 'https://barcelon-group.ir/', url: 'barcelon-group.ir' },
   { name: 'گالری آرتیفکس', kind: 'فروش طلا و طراحی جواهر با هوش مصنوعی · در حال توسعه', tags: ['فروشگاه', 'هوش مصنوعی'], image: img('artifex'), href: 'https://gallery-artifex.ir/', url: 'gallery-artifex.ir' },
   { name: 'پنل خدمات پس از فروش بارسلون', kind: 'پذیرش دستگاه، ارجاع به تعمیرکار و پیگیری وضعیت سفارش', tags: ['لاراول', 'پنل سازمانی'], image: img('service'), href: 'https://service.barcelon-group.ir/auth', url: 'service.barcelon-group.ir' },
+  { name: 'مرکز مستندات بارسلون سرویس', kind: 'راهنمای کامل سامانه‌ی خدمات پس از فروش، با تصویر و ویدیو', tags: ['مستندات', 'آموزش'], image: img('docservice'), href: 'https://docservice.barcelon-group.ir/', url: 'docservice.barcelon-group.ir' },
   { name: 'سامانه‌ی مدیریت مطب دکتر کمندی', kind: 'نوبت‌ها، پرونده‌ی مراجعین، پرسنل و انبار · در حال توسعه', tags: ['پنل', 'پزشکی'], image: img('drkamandi'), href: 'https://drkamandi.ir/', url: 'drkamandi.ir' },
+  { name: 'استیرومکس', kind: 'سایت شرکتی تولید، فروش و برش ورق', tags: ['وردپرس', 'شرکتی'], image: img('estiromex'), href: 'https://estiromex.ir/', url: 'estiromex.ir' },
   { name: 'نمایشگاه بین‌المللی مشهد', kind: 'تغییرات و توسعه‌ی سایت', tags: ['وردپرس'], image: img('expo'), href: 'https://expo.ir/', url: 'expo.ir' },
 ]
 

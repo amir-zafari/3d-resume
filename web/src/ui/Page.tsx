@@ -1,10 +1,11 @@
-import { Fragment, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { Fragment, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { CONTACT } from '../data/tour'
 import { WORK_COUNT } from '../data/works'
 import { HERO, FACTS, FAQ, MARQUEE, NEEDS, PROCESS, SERVICES, SHOWCASE, fa, telegramFor, telegramHref } from '../data/site'
 import ServiceArt from './ServiceArt'
+import { Safe3D } from './Safe3D'
 
 const LaptopShowcase = lazy(() => import('../scene/LaptopShowcase'))
 const StickerHero = lazy(() => import('../scene/StickerHero'))
@@ -63,7 +64,6 @@ function scrollToId(id: string) {
 export default function Page({ onFullResume }: { onFullResume: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const showRef = useRef<HTMLDivElement>(null)
-  const showST = useRef<ScrollTrigger | null>(null)
   const ctaRef = useRef<HTMLDivElement>(null)
   const showInView = useInView(showRef)
   const ctaInView = useInView(ctaRef)
@@ -78,13 +78,11 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   const [needs, setNeeds] = useState<string[]>([])
   const toggleNeed = (n: string) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]))
   const project = SHOWCASE[work]
-  // Jump to a project: scroll to its part of the pinned showcase (or just switch, if not pinned).
-  const pickWork = useCallback((i: number) => {
-    const st = showST.current
-    if (!st) { setWork(i); return }
-    const y = st.start + ((i + 0.5) / SHOWCASE.length) * (st.end - st.start)
-    window.scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' })
-  }, [])
+  // Showcase: each project's halo fills up, then the laptop turns to the next one by itself.
+  // Hovering the showcase, or scrolling it out of view, pauses the timer.
+  const [showHover, setShowHover] = useState(false)
+  const pickWork = useCallback((i: number) => setWork((i + SHOWCASE.length) % SHOWCASE.length), [])
+  const nextWork = useCallback(() => setWork((w) => (w + 1) % SHOWCASE.length), [])
 
   useEffect(() => {
     const onScroll = () => setSolidNav(window.scrollY > 30)
@@ -106,20 +104,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
       onUpdate: (self) => { heroProgress.current = self.progress },
       onToggle: (self) => setHeroActive(self.isActive),
     })
-    // Showcase: pinned while you scroll through the projects one by one.
-    const show = ScrollTrigger.create({
-      trigger: '.show',
-      start: 'top top',
-      end: () => '+=' + window.innerHeight * 0.32 * SHOWCASE.length,
-      pin: '.show-pin',
-      invalidateOnRefresh: true,
-      onUpdate: (self) => {
-        setWork(Math.min(SHOWCASE.length - 1, Math.floor(self.progress * SHOWCASE.length)))
-        document.querySelector<HTMLElement>('.show-prog i')?.style.setProperty('transform', `scaleX(${self.progress})`)
-      },
-    })
-    showST.current = show
-    return () => { st.kill(); show.kill(); showST.current = null }
+    return () => { st.kill() }
   }, [])
 
   // Caption under the ring animates in whenever the front project changes.
@@ -238,7 +223,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
 
       {/* ---------- HERO: the stickers, floating in 3D around the headline ---------- */}
       <section className="hero" id="top">
-        <Suspense fallback={null}><StickerHero active={heroActive} compact={heroBands} progress={heroProgress} /></Suspense>
+        <Safe3D><StickerHero active={heroActive} compact={heroBands} progress={heroProgress} /></Safe3D>
         <div className="hero-center">
           <span className="eyebrow"><i />{HERO.eyebrow}</span>
           <h1 className="htitle">{HERO.title}</h1>
@@ -255,8 +240,8 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
         <div className="mq" aria-hidden="true"><div className="mq-track">{[0, 1, 2, 3].map((k) => <Fragment key={k}>{MARQUEE.map((m) => <span key={m + k}>{m}</span>)}</Fragment>)}</div></div>
 
         {/* ---------- WORK: one 3D laptop, one project at a time ---------- */}
-        <section className="show" id="work" ref={showRef}>
-          <div className="show-pin">
+        <section className={`show${showInView && !showHover ? '' : ' paused'}`} id="work" ref={showRef}>
+          <div className="show-pin" onPointerEnter={(e) => { if (e.pointerType === 'mouse') setShowHover(true) }} onPointerLeave={() => setShowHover(false)}>
             <div className="wrap show-grid">
               <div className="show-text">
                 <span className="kicker">نمونه‌کارهای منتخب</span>
@@ -264,8 +249,9 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
                 <ol className="show-list">
                   {SHOWCASE.map((p, i) => (
                     <li key={p.name}>
-                      <button type="button" className={i === work ? 'on' : ''} aria-current={i === work} onClick={() => pickWork(i)}>
-                        <span className="n">{fa(i + 1)}</span>{p.name}
+                      <button type="button" className={i === work ? 'on' : ''} aria-current={i === work} onClick={() => pickWork(i)}
+                        onAnimationEnd={(e) => { if (i === work && e.animationName === 'show-fill') nextWork() }}>
+                        <span className="fill" aria-hidden="true" /><span className="n">{fa(i + 1)}</span><span className="nm">{p.name}</span>
                       </button>
                     </li>
                   ))}
@@ -279,13 +265,12 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
                     <button className="btn btn-line" type="button" onClick={onFullResume}>همه‌ی {fa(WORK_COUNT)} پروژه<Arrow /></button>
                   </div>
                 </div>
-                <div className="show-prog" aria-hidden="true"><i /></div>
               </div>
               <div className="show-stage" data-cur="ببین" onClick={() => window.open(project.href, '_blank', 'noopener')}>
                 <div className="show-glow" aria-hidden="true" />
-                <Suspense fallback={<img className="show-fallback" src={project.image} alt="" />}>
+                <Safe3D fallback={<img key={project.image} className="show-fallback" src={project.image} alt={project.name} />}>
                   <LaptopShowcase images={SHOWCASE.map((p) => p.image)} index={work} active={showInView} lowPower={compact} />
-                </Suspense>
+                </Safe3D>
                 <div className="show-floor" aria-hidden="true" />
               </div>
             </div>
@@ -337,7 +322,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
         {/* ---------- CONTACT with floating 3D stickers ---------- */}
         <section className="sec wrap" id="contact" style={{ paddingTop: 0 }}>
           <div className="cta-card" ref={ctaRef}>
-            <Suspense fallback={null}><StickerCloud active={ctaInView} compact={compact} /></Suspense>
+            <Safe3D><StickerCloud active={ctaInView} compact={compact} /></Safe3D>
             <div className="cta-inner">
               <span className="kicker">بیایید شروع کنیم</span>
               <h2 className="h2"><Split text="یک پیام|کافی است." /></h2>
