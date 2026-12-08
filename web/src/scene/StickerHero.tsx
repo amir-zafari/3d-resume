@@ -134,7 +134,7 @@ export default function StickerHero({ active, compact, progress }: { active: boo
   return (
     <div className="sticker-hero" aria-hidden="true">
       <Canvas
-        dpr={gpu.soft ? 1 : compact ? [1, 1.5] : [1, 1.75]}
+        dpr={gpu.soft ? 1 : compact ? [1, 1.5] : [1, 1.25]}
         camera={{ position: [0, 0, CAMERA_Z], fov: 42 }}
         gl={{ antialias: !gpu.soft, alpha: true }}
         frameloop={active ? 'always' : 'never'}

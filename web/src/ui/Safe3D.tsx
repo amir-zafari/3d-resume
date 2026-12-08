@@ -1,6 +1,6 @@
-import { Component, Suspense, type ReactNode } from 'react'
+import { Component, Suspense, useSyncExternalStore, type ReactNode } from 'react'
 
-import { gpu } from '../scene/gpu'
+import { gpu, perf } from '../scene/gpu'
 
 // If a 3D scene throws anyway (lost context, driver bug), show the fallback instead of
 // taking the whole page down with it.
@@ -12,6 +12,7 @@ class Boundary extends Component<{ fallback: ReactNode; children: ReactNode }, {
 }
 
 export function Safe3D({ fallback = null, children }: { fallback?: ReactNode; children: ReactNode }) {
-  if (!gpu.ok) return <>{fallback}</>
+  const slow = useSyncExternalStore(perf.subscribe, perf.isSlow)
+  if (!gpu.ok || slow) return <>{fallback}</>
   return <Boundary fallback={fallback}><Suspense fallback={fallback}>{children}</Suspense></Boundary>
 }

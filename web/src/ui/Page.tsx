@@ -139,7 +139,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   useLayoutEffect(() => {
     if (reducedMotion()) return
     const ctx = gsap.context(() => {
-      gsap.from('.hero-center > *', { y: 40, autoAlpha: 0, duration: 1.1, stagger: 0.09, ease: 'power4.out', delay: 0.25 })
+      // (the headline's entrance is plain CSS, so it shows even when the main thread is busy)
       gsap.to('.hero-center', { yPercent: -30, autoAlpha: 0, ease: 'none', scrollTrigger: { trigger: '#top', start: 'top top', end: 'bottom top', scrub: true } })
 
       // marquee follows scroll speed and direction
