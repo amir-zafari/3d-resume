@@ -701,12 +701,11 @@ body {
   border-radius: 99px;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.55);
-  box-shadow: inset 0 0 0 1.5px var(--line);
-  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+  color: var(--accent-d);
+  background: var(--accent-l);
+  transition: background 0.2s, color 0.2s;
 }
-.chat-chips button:hover { background: var(--ink); color: #fff; box-shadow: none; }
+.chat-chips button:hover { background: var(--accent); color: #fff; }
 
 .chat-msg {
   max-width: 86%;
@@ -717,7 +716,7 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
 }
-.chat-msg.ai { align-self: flex-start; background: #fff; box-shadow: inset 0 0 0 1.5px var(--line); border-start-start-radius: 5px; }
+.chat-msg.ai { align-self: flex-start; background: #fff; border-start-start-radius: 5px; }
 .chat-msg.me { align-self: flex-end; color: #fff; background: var(--accent); border-start-end-radius: 5px; }
 
 .chat-typing { display: flex; gap: 5px; align-items: center; }
@@ -754,7 +753,7 @@ body {
   font-size: 13.5px;
   line-height: 1.8;
   color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--line);
+  box-shadow: none;
   outline: none;
   transition: box-shadow 0.2s;
 }
