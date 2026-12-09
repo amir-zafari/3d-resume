@@ -12,9 +12,10 @@ export const CHAT_ENDPOINT = 'https://llm.server.s14.vipbotdomain.top/v1/chat/co
 // the widget opens in fallback mode and only points visitors to Telegram.
 export const CHAT_KEY = 'sk-cp-PASTE-PROFILE-KEY'
 
-// Let the router favor fast models; pin a family (e.g. 'gemini-2.5-flash')
-// instead if the pool should stay on Gemini.
-export const CHAT_MODEL = 'auto:fast'
+// A concrete pick from the server's pool: the workhorse free Gemini — fast,
+// strong Persian, generous free tier. Set 'auto:fast' instead to let the router
+// choose the quickest healthy model, or any id from the server's /v1/models.
+export const CHAT_MODEL = 'gemini-2.5-flash'
 
 // Small guards: they keep a runaway session polite; the real ceiling is the
 // server's per-IP rate limit (PROXY_RATE_LIMIT_RPM) and monthly key caps.

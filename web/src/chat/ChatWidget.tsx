@@ -160,7 +160,7 @@ export default function ChatWidget() {
         onClick={() => setOpen((o) => !o)}
       >
         <svg className="i" viewBox="0 0 24 24" aria-hidden="true">
-          {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M21 12a8.4 8.4 0 0 1-8.5 8.5 8.9 8.9 0 0 1-3.9-.9L3 21l1.4-5.1a8.9 8.9 0 0 1-.9-3.9A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 9Z" />}
+          {open ? <path d="M18 6 6 18M6 6l12 12" /> : <path d="M12 3a9 9 0 0 0-9 9c0 1.7.5 3.3 1.4 4.7L3 21l4.5-1.3A9 9 0 1 0 12 3Z" />}
         </svg>
       </button>
 
