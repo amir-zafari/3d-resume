@@ -8,6 +8,10 @@
 
 React · TypeScript · React Three Fiber · three.js · GSAP + ScrollTrigger · framer-motion · Vite
 
+## دستیار هوشمند
+
+گوشه‌ی سایت یک دستیار گفتگوی AI شناور است که به سرور [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi) شخصی من وصل می‌شود و به سؤال‌های بازدیدکنندگان (خدمات، زمان تحویل، نمونه‌کارها) جواب می‌دهد؛ قیمت دقیق و شروع کار به تلگرام هدایت می‌شود. تنظیمات سمت سرور در [web/CHAT-DEPLOY.md](web/CHAT-DEPLOY.md) مستند شده است.
+
 ## قدردانی
 
 - کد صحنه و ساختار اسکرول بر پایه پروژه متن‌باز [sen-3d-resume](https://github.com/dayinji/sen-3d-resume) از Sen Zheng (مجوز MIT) است؛ محتوا، مدل سه‌بعدی، برچسب‌ها و چشم‌های متحرک مخصوص این نسخه هستند.
