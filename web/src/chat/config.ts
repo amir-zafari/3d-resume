@@ -10,10 +10,11 @@ export const CHAT_ENDPOINT = 'https://llm.server.s14.vipbotdomain.top/v1/chat/co
 
 // Paste the client-profile key here (dashboard → Profiles → Add). Until then
 // the widget opens in fallback mode and only points visitors to Telegram.
-// NOTE: for now this is the *unified* key (dashboard → Keys page header), which
-// works but has no server-enforced persona — swap it for an sk-cp- profile key
-// when you can (web/CHAT-DEPLOY.md, مرحله ۲).
-export const CHAT_KEY = 'freellmapi-3e319074503ec416c7d48afa785ec392f9c7beb4c830a426'
+// Live since 2026-12-09: a client-profile key («دستیار سایت 3d-resume», id 7)
+// created through the dashboard API. Its persona prompt is enforced server-side
+// (injected ahead of anything this page sends) and it can be revoked or rotated
+// from the dashboard at any time (see web/CHAT-DEPLOY.md, مرحله ۲).
+export const CHAT_KEY = 'sk-cp-e5c9b6295920efe99c458dc98f7d3ebb5db1417d14e77673'
 
 // Pinned after live-testing the server's pool on 2026-12-09: the newest flashes
 // (3.7/3.8) were returning Google 503 "high demand", and auto:fast sometimes

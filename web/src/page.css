@@ -610,8 +610,11 @@ body {
 /* ---------- chat assistant: a floating launcher (bottom-right) and a small RTL panel ---------- */
 /* z-index 70: above the nav (60) and menu (55), below the résumé modal (80/81). */
 /* The widget renders outside .page, so the site's `:where(.page) button { font: inherit }`
-   never reaches it — set the typeface explicitly, or buttons fall back to the UA font. */
+   never reaches it — set the typeface explicitly, or buttons fall back to the UA font.
+   Same for the UA's own 2px outset button border: zero it, or every widget button
+   carries a faint native ring. */
 .chat-fab, .chat-panel, .chat-panel button { font-family: var(--ff), 'Vazirmatn', Tahoma, sans-serif; }
+.chat-fab, .chat-panel button { border: 0; }
 .chat-fab {
   position: fixed;
   bottom: 22px;
@@ -755,9 +758,13 @@ body {
   color: var(--ink);
   box-shadow: none;
   outline: none;
-  transition: box-shadow 0.2s;
 }
-.chat-input textarea:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
+/* The site's global :focus-visible outline lingers on the last-clicked button
+   and reads as a stray ring here — the widget stays outline-free; keyboard
+   users still get a dim on the focused button. */
+.chat-fab:focus-visible,
+.chat-panel :is(button, textarea):focus-visible { outline: none; }
+.chat-panel button:focus-visible { opacity: 0.7; }
 .chat-input textarea::placeholder { color: var(--muted); }
 .chat-send {
   display: grid;
