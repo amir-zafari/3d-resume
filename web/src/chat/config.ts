@@ -10,16 +10,21 @@ export const CHAT_ENDPOINT = 'https://llm.server.s14.vipbotdomain.top/v1/chat/co
 
 // Paste the client-profile key here (dashboard → Profiles → Add). Until then
 // the widget opens in fallback mode and only points visitors to Telegram.
-export const CHAT_KEY = 'sk-cp-PASTE-PROFILE-KEY'
+// NOTE: for now this is the *unified* key (dashboard → Keys page header), which
+// works but has no server-enforced persona — swap it for an sk-cp- profile key
+// when you can (web/CHAT-DEPLOY.md, مرحله ۲).
+export const CHAT_KEY = 'freellmapi-3e319074503ec416c7d48afa785ec392f9c7beb4c830a426'
 
-// A concrete pick from the server's pool: the workhorse free Gemini — fast,
-// strong Persian, generous free tier. Set 'auto:fast' instead to let the router
-// choose the quickest healthy model, or any id from the server's /v1/models.
-export const CHAT_MODEL = 'gemini-2.5-flash'
+// Pinned after live-testing the server's pool on 2026-12-09: the newest flashes
+// (3.7/3.8) were returning Google 503 "high demand", and auto:fast sometimes
+// picked a prompt-classifier model. gemini-3.1-flash-lite answered in ~1.4s
+// with clean Persian. Alternatives in the pool: gemini-3.5-flash,
+// gemini-flash-lite, gemini-2.5-flash-lite.
+export const CHAT_MODEL = 'gemini-3.1-flash-lite'
 
 // Small guards: they keep a runaway session polite; the real ceiling is the
 // server's per-IP rate limit (PROXY_RATE_LIMIT_RPM) and monthly key caps.
 export const CHAT_MAX_CHARS = 600
 export const CHAT_MAX_PER_SESSION = 20
 
-export const CHAT_READY = CHAT_KEY.startsWith('sk-cp-') && !CHAT_KEY.includes('PASTE')
+export const CHAT_READY = CHAT_KEY.startsWith('freellmapi-') || (CHAT_KEY.startsWith('sk-cp-') && !CHAT_KEY.includes('PASTE'))
