@@ -6,6 +6,26 @@ import { EDITING } from './editor'
 
 const Stage = lazy(() => import('./scene/Stage'))
 const StickerEditor = lazy(() => import('./ui/StickerEditor'))
+const ChatWidget = lazy(() => import('./chat/ChatWidget'))
+
+// Mounts the chat assistant once the browser is idle: it is plain DOM (no 3D),
+// but the first paint stays text-only even on slow phones.
+function useIdleMount() {
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => {
+    if (EDITING) return
+    // requestIdleCallback is missing on older Safari; fall back to a timeout.
+    const idle = typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback.bind(window) : null
+    let timer: number
+    if (idle) timer = idle(() => setMounted(true), { timeout: 4000 })
+    else timer = window.setTimeout(() => setMounted(true), 1500)
+    return () => {
+      if (idle) window.cancelIdleCallback(timer)
+      else clearTimeout(timer)
+    }
+  }, [])
+  return mounted
+}
 
 function useCompactRendering() {
   const query = '(max-width: 640px), (pointer: coarse)'
@@ -25,6 +45,7 @@ export default function App() {
   const prefersReducedMotion = useReducedMotion() ?? false
   const compactRendering = useCompactRendering()
   const lowPowerRendering = compactRendering || prefersReducedMotion
+  const chatMounted = useIdleMount()
 
   return (
     <MotionConfig reducedMotion="user">
@@ -38,6 +59,7 @@ export default function App() {
       )}
 
       {EDITING ? <Suspense fallback={null}><StickerEditor /></Suspense> : <Page onFullResume={() => setPreviewOpen(true)} />}
+      {!EDITING && chatMounted && <Suspense fallback={null}><ChatWidget /></Suspense>}
       <ResumePreview open={previewOpen} onClose={() => setPreviewOpen(false)} />
     </MotionConfig>
   )
