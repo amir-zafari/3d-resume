@@ -856,3 +856,11 @@ html.lenis, html.lenis body { height: auto; }
 
 /* phones: leave room for the chat button (bottom-right) beside the scroll hint */
 @media (max-width: 700px) { .show-hint { left: 12px; right: 84px; translate: none; justify-content: center; white-space: normal; text-align: center; bottom: 22px; } }
+
+/* site mockup: the pointer lives inside the order button, so it always lands on it (RTL or LTR, any size) */
+.bw-btn { position: relative; }
+.art-site .bw-btn .ptr { position: absolute; left: 55%; top: 60%; width: 24px; height: 24px; fill: var(--ink); stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25)); animation: ptr-move 4s infinite; pointer-events: none; }
+@keyframes ptr-move { 0% { transform: translate(-70px, 60px); opacity: 0; } 12% { opacity: 1; } 35%, 45% { transform: translate(0, 0); } 40% { transform: translate(0, 0) scale(0.8); } 85% { opacity: 1; } 100% { transform: translate(-70px, 60px); opacity: 0; } }
+/* shop mockup: the item flies from the middle tile into the cart, anchored on the cart itself */
+.art-shop .cart .fly { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--accent); opacity: 0; animation: fly 3.6s infinite; pointer-events: none; }
+@keyframes fly { 0%, 38% { opacity: 0; transform: translate(var(--fx, 120px), var(--fy, 150px)); } 42% { opacity: 1; transform: translate(var(--fx, 120px), var(--fy, 150px)); } 70% { opacity: 1; transform: translate(0, 0) scale(0.6); } 74%, 100% { opacity: 0; transform: translate(0, 0) scale(0.6); } }
