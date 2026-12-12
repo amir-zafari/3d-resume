@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { exportEdits, useEditor } from '../editor'
-import { STICKER_LIST, layout, makeStickerTexture } from '../scene/stickers'
+import { STICKER_LIST, layout } from '../scene/stickers'
+import { makeStickerTexture } from '../scene/stickerTexture'
 
 // A small live picture of one sticker for the list (its canvas repaints when a logo loads).
 function Thumb({ index }: { index: number }) {

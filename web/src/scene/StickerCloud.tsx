@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { STICKER_LIST, makeStickerTexture } from './stickers'
+import { STICKER_LIST } from './stickers'
+import { makeStickerTexture } from './stickerTexture'
 import { gpu } from './gpu'
 
 // The stickers from the jacket, floating loose around the contact card. They drift, turn a little

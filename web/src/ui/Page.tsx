@@ -1,6 +1,7 @@
-import { Fragment, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { Fragment, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import Lenis from 'lenis'
 import { CONTACT } from '../data/tour'
 import { WORK_COUNT } from '../data/works'
 import { HERO, FACTS, FAQ, MARQUEE, NEEDS, PROCESS, SERVICES, SHOWCASE, fa, telegramFor, telegramHref } from '../data/site'
@@ -19,6 +20,27 @@ ScrollTrigger.config({ ignoreMobileResize: true })
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches
 const compactScreen = () => window.matchMedia('(max-width: 700px), (pointer: coarse)').matches
+
+// Smooth wheel scrolling (Lenis), driven by GSAP's ticker so ScrollTrigger stays in step.
+// Touch keeps the native scroll. Every scroll-to in the page goes through scrollToY.
+let lenis: Lenis | null = null
+function scrollToY(y: number) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.2 })
+  else window.scrollTo({ top: y, behavior: reducedMotion() ? 'auto' : 'smooth' })
+}
+
+// True once the element comes within `margin` of the screen (and stays true): heavy parts mount then.
+function useNear(ref: RefObject<HTMLElement>, margin = '150px') {
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || near) return
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true) }, { rootMargin: margin })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [ref, margin, near])
+  return near
+}
 
 // True while the element is on (or near) the screen: the 3D canvases only render then.
 function useInView(ref: RefObject<HTMLElement>, margin = '200px') {
@@ -58,7 +80,7 @@ const External = () => <svg className="i" viewBox="0 0 24 24" aria-hidden="true"
 function scrollToId(id: string) {
   const el = document.getElementById(id)
   if (!el) return
-  window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 70, behavior: reducedMotion() ? 'auto' : 'smooth' })
+  scrollToY(el.getBoundingClientRect().top + window.scrollY - 70)
 }
 
 export default function Page({ onFullResume }: { onFullResume: () => void }) {
@@ -67,6 +89,8 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   const ctaRef = useRef<HTMLDivElement>(null)
   const showInView = useInView(showRef)
   const ctaInView = useInView(ctaRef)
+  const showNear = useNear(showRef)
+  const ctaNear = useNear(ctaRef)
   const heroProgress = useRef(0)
   const [heroActive, setHeroActive] = useState(true)
   const [work, setWork] = useState(0)
@@ -76,6 +100,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   // tablets and small laptops get the calm two-band sticker layout too
   const [heroBands] = useState(() => window.matchMedia('(max-width: 1100px), (pointer: coarse)').matches)
   const [needs, setNeeds] = useState<string[]>([])
+  const [procStep, setProcStep] = useState(0)
   const toggleNeed = (n: string) => setNeeds((cur) => (cur.includes(n) ? cur.filter((x) => x !== n) : [...cur, n]))
   const project = SHOWCASE[work]
   // Showcase: pinned while you scroll; each project's halo fills with the scroll, then the laptop
@@ -85,7 +110,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
   const pickWork = useCallback((i: number) => {
     const st = showST.current
     if (!st) { setWork(i); return }
-    window.scrollTo({ top: st.start + ((i + 0.55) / SHOWCASE.length) * (st.end - st.start), behavior: reducedMotion() ? 'auto' : 'smooth' })
+    scrollToY(st.start + ((i + 0.55) / SHOWCASE.length) * (st.end - st.start))
   }, [])
 
   useEffect(() => {
@@ -97,6 +122,8 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
 
   useEffect(() => {
     document.body.style.overflow = menuOpen ? 'hidden' : ''
+    if (menuOpen) lenis?.stop()
+    else lenis?.start()
   }, [menuOpen])
 
   // Hero: scrolling away sends the stickers flying; off screen, their canvas stops rendering.
@@ -134,6 +161,27 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
     if (reducedMotion()) return
     gsap.fromTo('.show-info .sw', { y: 16, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.05, ease: 'power3.out', overwrite: true })
   }, [work])
+
+  // The preloader (in index.html) lifts once the fonts are in, so nothing shows in a fallback font.
+  useEffect(() => {
+    const minShow = new Promise((r) => setTimeout(r, 600))
+    Promise.all([document.fonts?.ready ?? Promise.resolve(), minShow]).then(() => {
+      window.dispatchEvent(new Event('app-ready'))
+      ScrollTrigger.refresh()
+    })
+  }, [])
+
+  // Smooth wheel scrolling.
+  useEffect(() => {
+    if (reducedMotion() || !finePointer()) return
+    const l = new Lenis({ lerp: 0.1, wheelMultiplier: 1, smoothWheel: true })
+    lenis = l
+    l.on('scroll', ScrollTrigger.update)
+    const raf = (time: number) => l.raf(time * 1000)
+    gsap.ticker.add(raf)
+    gsap.ticker.lagSmoothing(0)
+    return () => { gsap.ticker.remove(raf); l.destroy(); lenis = null }
+  }, [])
 
   // Everything else that moves.
   useLayoutEffect(() => {
@@ -174,18 +222,16 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
       // process: the section holds still while its line fills and the steps light up one by one,
       // then the page moves on (if it is taller than the screen, it just plays while scrolling)
       const proc = document.querySelector<HTMLElement>('#process')
-      const steps = gsap.utils.toArray<HTMLElement>('.stp')
-      const vertical = window.matchMedia('(max-width: 700px)').matches
-      const fits = !!proc && proc.offsetHeight < window.innerHeight - 90
+      const fits = !!proc && proc.offsetHeight < window.innerHeight - 70
       const ptl = gsap.timeline({
         scrollTrigger: {
           trigger: proc, start: fits ? 'center 52%' : 'top 75%', end: fits ? '+=' + Math.round(window.innerHeight * 1.1) : 'bottom 60%',
           pin: fits, scrub: 0.6, anticipatePin: 1,
-          onUpdate: (self) => steps.forEach((st, i) => st.classList.toggle('on', self.progress >= (i / steps.length) * 0.92 + 0.02)),
+          onUpdate: (self) => setProcStep(Math.min(PROCESS.length - 1, Math.floor(self.progress * PROCESS.length * 0.999))),
         },
       })
-      ptl.fromTo('.pline i', vertical ? { scaleY: 0 } : { scaleX: 0 }, vertical ? { scaleY: 1, ease: 'none' } : { scaleX: 1, ease: 'none' })
-      gsap.from('.stp', { y: 50, duration: 0.9, stagger: 0.12, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 85%' } })
+      ptl.fromTo('.track-bar i', { scaleX: 0.04 }, { scaleX: 1, ease: 'none' })
+      gsap.from('.track', { y: 60, rotation: -2, autoAlpha: 0, duration: 1.1, ease: 'power3.out', scrollTrigger: { trigger: '.track', start: 'top 88%' } })
       gsap.from('.quote', { y: 80, rotation: (i: number) => (i ? 3 : -3), autoAlpha: 0, duration: 1.1, stagger: 0.15, ease: 'power4.out', scrollTrigger: { trigger: '.quotes', start: 'top 85%' } })
       gsap.utils.toArray<HTMLElement>('.quote').forEach((q, i) =>
         gsap.fromTo(q, { rotation: i ? 4 : -4, y: i ? 60 : 20 }, { rotation: i ? -1.5 : 1.5, y: i ? -20 : 0, ease: 'none', scrollTrigger: { trigger: '.quotes', start: 'top bottom', end: 'bottom top', scrub: true } })
@@ -234,7 +280,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
       <div className="cur" aria-hidden="true"><span /></div>
 
       <nav className={`nav wrap${solidNav ? ' solid' : ''}`} aria-label="منوی اصلی">
-        <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><Logo /><span>امیر ظفری</span></a>
+        <a className="logo" href="#top" onClick={(e) => { e.preventDefault(); scrollToY(0) }}><Logo /><span>امیر ظفری</span></a>
         <div className="links">{NAV.map(([id, label]) => <a key={id} href={`#${id}`} onClick={go(id)}>{label}</a>)}</div>
         <div className="navr">
           <button className="btn btn-line sm" type="button" onClick={onFullResume}>رزومه کامل</button>
@@ -244,7 +290,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
           </button>
         </div>
       </nav>
-      <div className={`mnav${menuOpen ? ' on' : ''}`}>
+      <div className={`mnav${menuOpen ? ' on' : ''}`} data-lenis-prevent>
         {NAV.map(([id, label]) => <a key={id} href={`#${id}`} onClick={go(id)}>{label}<Arrow /></a>)}
         <button className="mnav-cv" type="button" onClick={() => { setMenuOpen(false); onFullResume() }}>رزومه کامل</button>
         <a className="call" href={telegramHref} target="_blank" rel="noreferrer">پیام در تلگرام</a>
@@ -252,7 +298,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
 
       {/* ---------- HERO: the stickers, floating in 3D around the headline ---------- */}
       <section className="hero" id="top">
-        <Safe3D><StickerHero active={heroActive} compact={heroBands} progress={heroProgress} /></Safe3D>
+        <Suspense fallback={null}><StickerHero active={heroActive} compact={heroBands} progress={heroProgress} /></Suspense>
         <div className="hero-center">
           <span className="eyebrow"><i />{HERO.eyebrow}</span>
           <h1 className="htitle">{HERO.title}</h1>
@@ -300,9 +346,11 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
               </div>
               <div className="show-stage" data-cur="ببین" onClick={() => window.open(project.href, '_blank', 'noopener')}>
                 <div className="show-glow" aria-hidden="true" />
-                <Safe3D fallback={<img key={project.image} className="show-fallback" src={project.image} alt={project.name} />}>
-                  <LaptopShowcase images={SHOWCASE.map((p) => p.image)} index={work} active={showInView} lowPower={compact} />
-                </Safe3D>
+                {showNear ? (
+                  <Safe3D fallback={<img key={project.image} className="show-fallback" src={project.image} alt={project.name} />}>
+                    <LaptopShowcase images={SHOWCASE.map((p) => p.image)} index={work} active={showInView} lowPower={compact} />
+                  </Safe3D>
+                ) : <img key={project.image} className="show-fallback" src={project.image} alt={project.name} loading="lazy" />}
                 <div className="show-floor" aria-hidden="true" />
               </div>
             </div>
@@ -329,11 +377,27 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
 
         {/* ---------- PROCESS ---------- */}
         <section className="sec dark" id="process">
-          <div className="wrap">
-            <div className="head"><div><span className="kicker">کار با من چطور است؟</span><h2 className="h2"><Split text="بدون ریسک،|قدم‌به‌قدم." /></h2></div></div>
-            <div className="steps">
-              <div className="pline" aria-hidden="true"><i /></div>
-              {PROCESS.map((p, i) => <div key={p.title} className="stp"><span className="n">{fa(i + 1)}</span><h3>{p.title}</h3><p>{p.text}</p></div>)}
+          <div className="wrap proc">
+            <div className="proc-head">
+              <span className="kicker">کار با من چطور است؟</span>
+              <h2 className="h2"><Split text="مثل پیگیری یک سفارش،|شفاف و لحظه‌به‌لحظه." /></h2>
+              <p className="lead">هر مرحله را همان لحظه می‌بینید؛ تا دمو را نپسندید، ساخت شروع نمی‌شود.</p>
+            </div>
+            <div className="track" aria-label="مراحل کار">
+              <div className="track-top">
+                <span className="track-id"><Logo size={30} /><span><small>پیگیری پروژه</small><b>سایت شما</b></span></span>
+                <span key={procStep} className={`track-status s${procStep}`}><i />{PROCESS[procStep].status}</span>
+              </div>
+              <div className="track-bar" aria-hidden="true"><i /></div>
+              <ol className="track-steps">
+                {PROCESS.map((p, i) => (
+                  <li key={p.title} className={`tst${i < procStep ? ' done' : i === procStep ? ' now' : ''}`}>
+                    <span className="tic" aria-hidden="true">{i < procStep ? <svg viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7" /></svg> : fa(i + 1)}</span>
+                    <span className="tx"><b>{p.title}</b><small>{p.text}</small></span>
+                  </li>
+                ))}
+              </ol>
+              <div className="track-msg"><Logo size={26} /><p key={procStep}>{PROCESS[procStep].msg}</p></div>
             </div>
           </div>
         </section>
@@ -354,7 +418,7 @@ export default function Page({ onFullResume }: { onFullResume: () => void }) {
         {/* ---------- CONTACT with floating 3D stickers ---------- */}
         <section className="sec wrap" id="contact" style={{ paddingTop: 0 }}>
           <div className="cta-card" ref={ctaRef}>
-            <Safe3D><StickerCloud active={ctaInView} compact={compact} /></Safe3D>
+            {ctaNear && <Safe3D><StickerCloud active={ctaInView} compact={compact} /></Safe3D>}
             <div className="cta-inner">
               <span className="kicker">بیایید شروع کنیم</span>
               <h2 className="h2"><Split text="یک پیام|کافی است." /></h2>

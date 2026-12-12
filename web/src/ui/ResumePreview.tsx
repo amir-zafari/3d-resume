@@ -35,7 +35,7 @@ export function ResumePreview({ open, onClose }: { open: boolean; onClose: () =>
       {open && (
         <>
           <motion.button className="rp-backdrop" aria-label="بستن" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-          <motion.aside className="rp" role="dialog" aria-modal="true" aria-label="رزومه کامل" initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
+          <motion.aside className="rp" data-lenis-prevent role="dialog" aria-modal="true" aria-label="رزومه کامل" initial={{ opacity: 0, y: 40, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 24 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
             <header className="rp-head">
               <Logo size={52} />
               <div>

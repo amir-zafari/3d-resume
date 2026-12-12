@@ -1,4 +1,3 @@
-import * as THREE from 'three'
 import PLACEMENTS from '../data/stickerPlacements.json'
 import { siAndroid, siElementor, siJavascript, siLaravel, siN8n, siOpenai, siPhp, siPython, siSelenium, siTelegram, siWordpress, type SimpleIcon } from 'simple-icons'
 
@@ -106,6 +105,8 @@ export interface Sticker {
   focus?: number
 }
 
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t
+
 // Small repeatable random numbers, so the layout is the same on every visit.
 function random(seed: number) {
   let t = seed * 0x9e3779b9
@@ -127,8 +128,8 @@ function scatter(zone: Scatter, defs: StickerDef[]) {
     const r = ((def.size ?? zone.size) / 2) * 1.3
     let best = { y: (zone.y[0] + zone.y[1]) / 2, z: (zone.z[0] + zone.z[1]) / 2, score: -Infinity }
     for (let i = 0; i < 400; i++) {
-      const y = THREE.MathUtils.lerp(zone.y[0], zone.y[1], rand())
-      const z = THREE.MathUtils.lerp(zone.z[0], zone.z[1], rand())
+      const y = lerp(zone.y[0], zone.y[1], rand())
+      const z = lerp(zone.z[0], zone.z[1], rand())
       if (!zone.fits(y, z, r)) continue
       const gap = Math.min(Infinity, ...placed.map((p) => Math.hypot(p.y - y, p.z - z) - p.r - r))
       if (gap > best.score) best = { y, z, score: gap }
@@ -145,7 +146,7 @@ function grid(zone: Grid, defs: StickerDef[]) {
     const row = Math.floor(i / zone.cols)
     const ty = rows === 1 ? 0.5 : row / (rows - 1)
     const tz = zone.cols === 1 ? 0 : col / (zone.cols - 1)
-    return { y: THREE.MathUtils.lerp(zone.y[0], zone.y[1], ty), z: THREE.MathUtils.lerp(zone.z[0], zone.z[1], tz), tilt: (i % 2 ? 1 : -1) * 0.08 }
+    return { y: lerp(zone.y[0], zone.y[1], ty), z: lerp(zone.z[0], zone.z[1], tz), tilt: (i % 2 ? 1 : -1) * 0.08 }
   })
 }
 
@@ -186,7 +187,9 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
 // Draws a die-cut vinyl sticker: thick white border, soft shadow, colored face.
 export type { Design }
 
-export function makeStickerTexture(design: Design): { texture: THREE.CanvasTexture; aspect: number } {
+// Plain canvas (no three.js), so the hero can show stickers as DOM elements. `onRepaint` runs when
+// a logo image arrives and the canvas is redrawn.
+export function makeStickerCanvas(design: Design, onRepaint?: () => void): { canvas: HTMLCanvasElement; aspect: number } {
   const isText = design.kind === 'text'
   const isLogo = design.kind === 'logo'
   const W = 512
@@ -276,16 +279,13 @@ export function makeStickerTexture(design: Design): { texture: THREE.CanvasTextu
   }
   paint()
 
-  const texture = new THREE.CanvasTexture(canvas)
-  texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 8
   if (design.kind === 'logo') {
     const image = new Image()
     image.onload = () => {
       paint(image)
-      texture.needsUpdate = true
+      onRepaint?.()
     }
     image.src = design.src
   }
-  return { texture, aspect: W / H }
+  return { canvas, aspect: W / H }
 }
